@@ -234,11 +234,15 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true, databaseConfigured: true, tableReady: true });
     } catch (error) {
       const message = error instanceof Error ? error.message : "unknown";
+      const usePooler =
+        /ENETUNREACH|ETIMEDOUT|ECONNREFUSED/i.test(message) && !databaseUrlRaw?.includes("pooler");
       return json(res, 200, {
         ok: true,
         databaseConfigured: true,
         tableReady: false,
-        hint: "شغّل supabase/FIX-MISSING-COLUMNS.sql في Supabase",
+        hint: usePooler
+          ? "غيّر DATABASE_URL على Render إلى Supabase Connection Pooler (منفذ 6543)، مو db.*.supabase.co:5432"
+          : "شغّل supabase/FIX-MISSING-COLUMNS.sql في Supabase",
         detail: message,
       });
     }

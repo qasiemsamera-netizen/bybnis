@@ -12,9 +12,9 @@
 
 ## 2) ربط الخادم بقاعدة البيانات
 
-1. **Project Settings** → **Database** → **Connection string** → **URI**.
-2. اختر **Transaction** pooler (مناسب لـ Render) أو **Session** محلياً.
-3. استبدل `[YOUR-PASSWORD]` بكلمة مرور قاعدة البيانات التي أنشأتها عند إنشاء المشروع.
+1. **Project Settings** → **Database** → **Connection string**.
+2. **مهم على Render:** اختر تبويب **Transaction pooler** (أو Session pooler) — **لا تستخدم** الرابط المباشر `db....supabase.co:5432` (غالباً يفشل مع ENETUNREACH).
+3. انسخ **URI** واستبدل `[YOUR-PASSWORD]` بكلمة مرور القاعدة (`@` تصير `%40` في الرابط).
 4. ضع الرابط في:
    - ملف `.env` محلياً كـ `DATABASE_URL=...`
    - **Render** → Environment → `DATABASE_URL`
