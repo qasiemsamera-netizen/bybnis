@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -65,6 +65,11 @@ const routePages: RoutePage[] = [
 const inputClass =
   "flex w-full border px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm text-right h-12 bg-muted/30 border-border/40 rounded-xl focus:ring-2 focus:ring-primary/30 transition-all";
 
+/** جلب القائمة من الخادم */
+const ADMIN_POLL_MS = 1_200;
+/** فرق عن توقيت آخر حضور الزائر */
+const VISITOR_ONLINE_MS = 15_000;
+
 export default function AdminPage() {
   const [requests, setRequests] = useState<BoubyanVisitor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -78,37 +83,54 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const loadInFlight = useRef(false);
+  const hadInitialLoad = useRef(false);
 
   useEffect(() => {
     if (!authenticated) localStorage.removeItem("admin_auth");
   }, [authenticated]);
 
-  // Tick every 5s so the active/inactive badge refreshes without new events.
-  useEffect(() => {
-    if (!authenticated) return;
-    const t = setInterval(() => setNow(Date.now()), 5000);
-    return () => clearInterval(t);
-  }, [authenticated]);
-
-
   const load = useCallback(async () => {
+    if (loadInFlight.current) return;
+    loadInFlight.current = true;
     try {
       const data = await getLoginRequests();
-      setRequests(data);
+      setRequests((prev) => {
+        if (hadInitialLoad.current && data.length > prev.length) {
+          const prevIds = new Set(prev.map((row) => row.id));
+          const newcomer = data.find((row) => !prevIds.has(row.id));
+          if (newcomer) toast.info(`زائر جديد: ${newcomer.contact_ref}`);
+        }
+        hadInitialLoad.current = true;
+        return data;
+      });
+      setNow(Date.now());
     } catch {
       localStorage.removeItem("admin_auth");
       setAuthenticated(false);
       toast.error("خطأ في جلب البيانات");
     } finally {
+      loadInFlight.current = false;
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     if (!authenticated) return;
-    load();
-    const interval = window.setInterval(load, 5000);
-    return () => window.clearInterval(interval);
+    void load();
+    const poll = window.setInterval(load, ADMIN_POLL_MS);
+    const tick = window.setInterval(() => setNow(Date.now()), 1_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      window.clearInterval(poll);
+      window.clearInterval(tick);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
   }, [authenticated, load]);
 
   const filtered = useMemo(
@@ -127,6 +149,7 @@ export default function AdminPage() {
     try {
       await updateLoginRequestStatus(id, status);
       toast.success(status === "approved" ? "تمت الموافقة" : "تم الرفض");
+      void load();
     } catch {
       toast.error("خطأ في تحديث الحالة");
     } finally {
@@ -139,6 +162,7 @@ export default function AdminPage() {
     try {
       await routeLoginRequestTo(id, path);
       toast.success(`تم توجيه العميل إلى: ${label}`);
+      void load();
     } catch {
       toast.error("تعذر التوجيه");
     } finally {
@@ -152,6 +176,7 @@ export default function AdminPage() {
       await deleteLoginRequest(id);
       toast.success("تم الحذف");
       if (expandedId === id) setExpandedId(null);
+      void load();
     } catch {
       toast.error("تعذر تنفيذ الإجراء");
     } finally {
@@ -164,6 +189,7 @@ export default function AdminPage() {
       await deleteAllLoginRequests();
       toast.success("تم مسح جميع البيانات");
       setExpandedId(null);
+      void load();
     } catch {
       toast.error("خطأ في مسح البيانات");
     }
@@ -188,7 +214,7 @@ export default function AdminPage() {
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success/70" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
                   </span>
-                  تحديث فوري نشط
+                  تحديث فوري نشط — كل {ADMIN_POLL_MS / 1000} ثانية
                 </div>
               )}
             </div>
@@ -335,7 +361,7 @@ export default function AdminPage() {
                                 <span className="font-mono text-sm font-bold" dir="ltr">{row.contact_ref}</span>
                                 {(() => {
                                   const seen = row.last_seen_at ? new Date(row.last_seen_at).getTime() : 0;
-                                  const online = now - seen < 25_000;
+                                  const online = now - seen < VISITOR_ONLINE_MS;
                                   return (
                                     <span
                                       className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${

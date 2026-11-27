@@ -14,7 +14,7 @@ export function useVisitorSession(step: string) {
     pingVisitor();
     const interval = setInterval(() => {
       if (document.visibilityState === "visible") void pingVisitor();
-    }, 10_000);
+    }, 4_000);
 
     const onVisible = () => {
       if (document.visibilityState === "visible") void pingVisitor();
