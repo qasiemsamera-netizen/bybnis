@@ -1,0 +1,19 @@
+# Blueprint لـ Render — خادم واحد: واجهة + API
+# بعد ربط المستودع: Render → New → Blueprint → اختر هذا الملف
+services:
+  - type: web
+    name: boubyan-tamweel
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Supabase Postgres (Transaction pooler URI من لوحة Database)
+      - key: DATABASE_URL
+        sync: false
+      # كلمة مرور لوحة /manage-hub (نفس التي تُدخل في المتصفح)
+      - key: ADMIN_PASSWORD
+        sync: false
