@@ -13,7 +13,11 @@ async function request<T>(input: RequestInfo, init: RequestInit = {}): Promise<T
     ...init,
     headers,
   });
-  if (!response.ok) throw new Error(`API ${response.status}`);
+  if (!response.ok) {
+    const err = new Error(`API ${response.status}`) as Error & { status?: number };
+    err.status = response.status;
+    throw err;
+  }
   return response.json() as Promise<T>;
 }
 

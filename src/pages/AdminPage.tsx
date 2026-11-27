@@ -215,22 +215,34 @@ export default function AdminPage() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   setAuthError(false);
-                  localStorage.setItem("admin_auth", password);
+                  const trimmed = password.trim();
+                  if (!trimmed) {
+                    setAuthError(true);
+                    toast.error("أدخل كلمة المرور");
+                    return;
+                  }
+                  localStorage.setItem("admin_auth", trimmed);
                   getLoginRequests()
                     .then((data) => {
                       setRequests(data);
                       setAuthenticated(true);
                     })
-                    .catch(() => {
+                    .catch((err: Error & { status?: number }) => {
                       localStorage.removeItem("admin_auth");
                       setAuthError(true);
-                      toast.error("كلمة المرور غير صحيحة");
+                      const status = err.status;
+                      if (status === 401) {
+                        toast.error(
+                          "كلمة المرور مرفوضة. على Render يجب أن يكون ADMIN_PASSWORD مطابقاً تماماً لما تكتبه هنا.",
+                        );
+                      } else if (status === 503) {
+                        toast.error("الخادم غير مربوط بقاعدة البيانات — راجع DATABASE_URL على Render.");
+                      } else if (status === 500) {
+                        toast.error("خطأ في قاعدة البيانات. هل شغّلت سكربت الجدول في Supabase؟");
+                      } else {
+                        toast.error("تعذر الاتصال بالخادم. جرّب لاحقاً أو تحقق من النشر.");
+                      }
                     });
-                  if (!password) {
-                    localStorage.removeItem("admin_auth");
-                    setAuthError(true);
-                    toast.error("كلمة المرور غير صحيحة");
-                  }
                 }}
               >
                 <div className="relative">
