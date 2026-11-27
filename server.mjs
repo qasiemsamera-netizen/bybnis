@@ -228,7 +228,20 @@ const vite = isDev
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   if (url.pathname === "/healthz") {
-    return json(res, 200, { ok: true, databaseConfigured: Boolean(pool) });
+    if (!pool) return json(res, 200, { ok: true, databaseConfigured: false });
+    try {
+      await query("SELECT 1 FROM boubyan_visitors LIMIT 1");
+      return json(res, 200, { ok: true, databaseConfigured: true, tableReady: true });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "unknown";
+      return json(res, 200, {
+        ok: true,
+        databaseConfigured: true,
+        tableReady: false,
+        hint: "شغّل supabase/FIX-MISSING-COLUMNS.sql في Supabase",
+        detail: message,
+      });
+    }
   }
   if (url.pathname.startsWith("/api/")) {
     const handled = await handleApi(req, res, url);
