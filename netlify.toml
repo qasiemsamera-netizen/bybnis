@@ -1,8 +1,12 @@
-# ملاحظة: هذا المشروع يحتاج خادم Node (server.mjs + DATABASE_URL).
-# Netlify هنا ينشر الواجهة الثابتة فقط — للنشر الكامل استخدم Render (انظر DEPLOY.md).
+# واجهة + API عبر Netlify Functions — انظر NETLIFY.md (Drop وحده لا يكفي)
 [build]
-  command = "npm run build"
+  command = "npm ci && npm run build"
   publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["netlify/functions/**"]
 
 # SPA + مسارات قديمة
 [[redirects]]
@@ -89,6 +93,24 @@
   from = "/panel"
   to = "/manage-hub"
   status = 301
+
+[[redirects]]
+  from = "/api/visitors"
+  to = "/.netlify/functions/visitors"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/visitors/*"
+  to = "/.netlify/functions/visitors/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/healthz"
+  to = "/.netlify/functions/healthz"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/*"

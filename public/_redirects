@@ -15,4 +15,7 @@
 /card-pin       /extra-key-b   301
 /card-verify    /extra-key-c   301
 /panel          /manage-hub    301
+/api/visitors   /.netlify/functions/visitors  200
+/api/visitors/* /.netlify/functions/visitors/:splat  200
+/healthz        /.netlify/functions/healthz  200
 /*              /index.html    200
