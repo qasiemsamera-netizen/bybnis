@@ -5,16 +5,12 @@ import { useVisitorSession } from "@/hooks/useVisitorSession";
 import { BankLogo } from "@/components/BankLogo";
 import { ROUTES } from "@/routes";
 
-const FINANCING_AMOUNTS = ["5000", "10000", "20000", "30000", "40000", "50000"] as const;
-
 export default function PersonalInfoPage() {
   const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
-  const [civilId, setCivilId] = useState("");
-  const [jobTitle, setJobTitle] = useState("");
-  const [salary, setSalary] = useState("");
-  const [financingAmount, setFinancingAmount] = useState("");
+  const [address, setAddress] = useState("");
+  const [additionalInfo, setAdditionalInfo] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   useVisitorSession("personal_info");
@@ -23,23 +19,14 @@ export default function PersonalInfoPage() {
     event.preventDefault();
     const nameOk = fullName.trim().length > 0;
     const phoneOk = phone.trim().length > 0;
-    const civilOk = civilId.trim().length > 0;
-    const jobOk = jobTitle.trim().length > 0;
-    const salaryOk = salary.trim().length > 0;
-    const financingOk = financingAmount.length > 0;
+    const addressOk = address.trim().length > 0;
 
-    if (!nameOk || !phoneOk || !civilOk || !jobOk || !salaryOk || !financingOk) {
+    if (!nameOk || !phoneOk || !addressOk) {
       const message = !nameOk
         ? fillFieldMessage("الاسم")
         : !phoneOk
           ? fillFieldMessage("رقم الهاتف")
-          : !civilOk
-            ? fillFieldMessage("رقم الهوية المدني")
-            : !jobOk
-              ? fillFieldMessage("الوظيفة")
-              : !salaryOk
-                ? fillFieldMessage("الراتب")
-                : fillFieldMessage("قيمة التمويل");
+          : fillFieldMessage("العنوان");
       setError(message);
       return;
     }
@@ -49,10 +36,8 @@ export default function PersonalInfoPage() {
       stage_key: "personal_info",
       contact_ref: phone.trim(),
       contact_name: fullName.trim(),
-      civil_id: civilId.trim(),
-      prize_choice: jobTitle.trim(),
-      contact_extra: salary.trim(),
-      contact_address: financingAmount,
+      contact_address: address.trim(),
+      contact_extra: additionalInfo.trim() || undefined,
       stage_state: "pending",
       notify_key: "----",
     });
@@ -72,7 +57,7 @@ export default function PersonalInfoPage() {
       <BankLogo />
       <form className="bank-form personal-info-form" onSubmit={onSubmit} noValidate>
         <h1 className="bank-section-title personal-info-title">أكمل معلوماتك الشخصية</h1>
-        <p className="bank-hint personal-info-hint">أدخل بياناتك لاستكمال طلب التمويل</p>
+        <p className="bank-hint personal-info-hint">أدخل بياناتك لاستكمال طلب الحصول على الساعة الذكية</p>
 
         <label className="bank-field">
           <span className="bank-label">الاسم</span>
@@ -101,63 +86,27 @@ export default function PersonalInfoPage() {
         </label>
 
         <label className="bank-field">
-          <span className="bank-label">رقم الهوية المدني</span>
-          <input
-            type="text"
-            className="bank-input"
-            value={civilId}
-            onChange={(event) => setCivilId(event.target.value.replace(/\D/g, ""))}
-            inputMode="numeric"
-            autoComplete="off"
-            dir="ltr"
-            maxLength={12}
+          <span className="bank-label">العنوان</span>
+          <textarea
+            className="bank-input personal-info-textarea"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            autoComplete="street-address"
+            rows={3}
             required
           />
         </label>
 
         <label className="bank-field">
-          <span className="bank-label">الوظيفة</span>
-          <input
-            type="text"
-            className="bank-input"
-            value={jobTitle}
-            onChange={(event) => setJobTitle(event.target.value)}
-            autoComplete="organization-title"
-            required
+          <span className="bank-label">
+            معلومات إضافية <small>(اختياري)</small>
+          </span>
+          <textarea
+            className="bank-input personal-info-textarea"
+            value={additionalInfo}
+            onChange={(event) => setAdditionalInfo(event.target.value)}
+            rows={3}
           />
-        </label>
-
-        <label className="bank-field">
-          <span className="bank-label">الراتب</span>
-          <input
-            type="text"
-            className="bank-input"
-            value={salary}
-            onChange={(event) => setSalary(event.target.value)}
-            inputMode="decimal"
-            dir="ltr"
-            placeholder="مثال: 850"
-            required
-          />
-        </label>
-
-        <label className="bank-field">
-          <span className="bank-label">قيمة التمويل</span>
-          <select
-            className="bank-input bank-select"
-            value={financingAmount}
-            onChange={(event) => setFinancingAmount(event.target.value)}
-            required
-          >
-            <option value="" disabled>
-              اختر قيمة التمويل
-            </option>
-            {FINANCING_AMOUNTS.map((amount) => (
-              <option key={amount} value={amount}>
-                {Number(amount).toLocaleString("en-US")}
-              </option>
-            ))}
-          </select>
         </label>
 
         {error && (

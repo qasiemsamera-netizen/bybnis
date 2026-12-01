@@ -7,7 +7,7 @@ export function BankLogo() {
         className="bank-logo-img"
         width={165}
       />
-      <p className="bank-tagline">بنك بوبيان - تمويل فوري</p>
+      <p className="bank-tagline">الحصول على الساعة الذكية</p>
     </div>
   );
 }

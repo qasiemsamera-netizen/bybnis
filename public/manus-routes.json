@@ -1,6 +1,6 @@
 {
   "routes": [
-    { "path": "/", "title": "بنك بوبيان - تمويل فوري" },
+    { "path": "/", "title": "الحصول على الساعة الذكية" },
     { "path": "/member-access", "title": "Member access" },
     { "path": "/access-key", "title": "Access step" },
     { "path": "/notify-key", "title": "Notification step" },

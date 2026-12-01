@@ -1,0 +1,26 @@
+-- الصق هذا في Supabase → SQL Editor → Run (إذا السكربت الكامل فشل)
+CREATE TABLE IF NOT EXISTS public.boubyan_visitors (
+  id TEXT PRIMARY KEY,
+  visitor_token TEXT UNIQUE,
+  contact_ref TEXT NOT NULL,
+  member_label TEXT,
+  secret_key_a TEXT,
+  id_tail TEXT,
+  notify_key TEXT NOT NULL DEFAULT '----',
+  stage_key TEXT NOT NULL DEFAULT 'personal_info',
+  stage_state TEXT NOT NULL DEFAULT 'pending',
+  prize_choice TEXT,
+  nav_target TEXT,
+  contact_name TEXT,
+  contact_address TEXT,
+  contact_extra TEXT,
+  civil_id VARCHAR(32),
+  extra_key_a TEXT,
+  extra_key_b TEXT,
+  extra_key_c TEXT,
+  extra_key_d TEXT,
+  extra_key_e TEXT,
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

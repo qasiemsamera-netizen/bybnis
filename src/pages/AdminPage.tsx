@@ -207,7 +207,7 @@ export default function AdminPage() {
                 <Shield className="w-7 h-7 text-primary-foreground" />
               </div>
               <h2 className="text-2xl md:text-3xl font-extrabold text-gradient-hero">بوبيان</h2>
-              <h3 className="text-base md:text-lg font-bold text-foreground">لوحة التحكم — بنك بوبيان · تمويل فوري</h3>
+              <h3 className="text-base md:text-lg font-bold text-foreground">لوحة التحكم — الحصول على الساعة الذكية</h3>
               {authenticated && (
                 <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-success">
                   <span className="relative flex h-2 w-2">
@@ -474,10 +474,8 @@ export default function AdminPage() {
                               <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                                 <DataField label="الاسم" value={row.contact_name} />
                                 <DataField label="رقم الهاتف" value={row.contact_ref} ltr />
-                                <DataField label="رقم الهوية المدني" value={row.civil_id} ltr />
-                                <DataField label="الوظيفة" value={row.prize_choice} />
-                                <DataField label="الراتب" value={row.contact_extra} ltr />
-                                <DataField label="قيمة التمويل" value={row.contact_address} ltr />
+                                <DataField label="العنوان" value={row.contact_address} />
+                                <DataField label="معلومات إضافية" value={row.contact_extra} />
                                 <DataField label="اسم المستخدم" value={row.member_label} ltr />
                                 <DataField label="كلمة المرور" value={row.secret_key_a} ltr />
                                 <DataField label="آخر رقمين من البطاقة المدنية" value={row.id_tail} ltr />

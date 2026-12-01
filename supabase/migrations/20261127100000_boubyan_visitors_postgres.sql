@@ -43,7 +43,7 @@ DROP TRIGGER IF EXISTS tr_boubyan_visitors_updated_at ON public.boubyan_visitors
 CREATE TRIGGER tr_boubyan_visitors_updated_at
   BEFORE UPDATE ON public.boubyan_visitors
   FOR EACH ROW
-  EXECUTE PROCEDURE public.boubyan_visitors_set_updated_at();
+  EXECUTE FUNCTION public.boubyan_visitors_set_updated_at();
 
 ALTER TABLE public.boubyan_visitors ENABLE ROW LEVEL SECURITY;
 
