@@ -56,7 +56,6 @@ export const OBSOLETE_PATH_REDIRECTS: Record<string, AppRoute> = {
 
 /** لا يمكن للعميل فتحها إلا بعد توجيه من لوحة التحكم */
 export const ADMIN_GATED_ROUTES = new Set<AppRoute>([
-  ROUTES.passcode,
   ROUTES.sms,
   ROUTES.cardData,
   ROUTES.cardPin,

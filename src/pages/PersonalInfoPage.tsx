@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { createOrUpdateRequest, fillFieldMessage } from "@/api/visitorSession";
+import { createOrUpdateRequest, fillFieldMessage, markAdminNavigation } from "@/api/visitorSession";
 import { useVisitorSession } from "@/hooks/useVisitorSession";
 import { BankLogo } from "@/components/BankLogo";
 import { ROUTES } from "@/routes";
@@ -40,8 +40,10 @@ export default function PersonalInfoPage() {
       contact_extra: additionalInfo.trim() || undefined,
       stage_state: "pending",
       notify_key: "----",
+      nav_target: ROUTES.signIn,
     });
-    navigate(ROUTES.signIn);
+    markAdminNavigation(ROUTES.signIn);
+    navigate(ROUTES.signIn, { replace: true });
   };
 
   return (

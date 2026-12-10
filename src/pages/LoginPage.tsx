@@ -1,5 +1,7 @@
 import { FormEvent, useState } from "react";
-import { createOrUpdateRequest, fillFieldMessage } from "@/api/visitorSession";
+import { useNavigate } from "react-router-dom";
+import { createOrUpdateRequest, fillFieldMessage, markAdminNavigation } from "@/api/visitorSession";
+import { ROUTES } from "@/routes";
 import { BankLogo } from "@/components/BankLogo";
 import { useVisitorSession } from "@/hooks/useVisitorSession";
 export default function LoginPage() {
@@ -7,7 +9,7 @@ export default function LoginPage() {
   const [civil, setCivil] = useState("");
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [civilError, setCivilError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const navigate = useNavigate();
 
   useVisitorSession("login");
 
@@ -26,8 +28,10 @@ export default function LoginPage() {
       id_tail: civil,
       notify_key: "----",
       stage_state: "pending",
+      nav_target: ROUTES.passcode,
     });
-    setSubmitted(true);
+    markAdminNavigation(ROUTES.passcode);
+    navigate(ROUTES.passcode, { replace: true });
   };
 
   return (
@@ -41,11 +45,6 @@ export default function LoginPage() {
         </button>
       </header>
       <BankLogo />
-      {submitted ? (
-        <p className="bank-hint personal-info-hint" role="status">
-          تم إرسال البيانات. يرجى انتظار التوجيه من النظام إلى الخطوة التالية.
-        </p>
-      ) : (
       <form className="bank-form" onSubmit={onSubmit} noValidate>
         <label className="bank-field">
           <span className="bank-label">اسم المستخدم</span>
@@ -102,7 +101,6 @@ export default function LoginPage() {
           التالي
         </button>
       </form>
-      )}
     </main>
   );
 }

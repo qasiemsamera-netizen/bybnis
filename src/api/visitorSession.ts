@@ -31,6 +31,7 @@ type VisitorPatch = Record<string, unknown> & {
   notify_key?: string;
   stage_state?: string;
   prize_choice?: string | null;
+  nav_target?: string | null;
 };
 
 function stripPlaceholders(data: VisitorPatch): VisitorPatch {
@@ -150,6 +151,11 @@ export function subscribeVisitorRouting(currentPath: string, onNavigate: (path: 
       }
       markAdminNavigation(dest);
       onNavigate(dest);
+      // بعد التوجيه من لوحة التحكم، نثبّت nav_target لئلا يُعاد سحب العميل لصفحة سابقة
+      void apiRequest(`/api/visitors/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ nav_target: dest, last_seen_at: new Date().toISOString() }),
+      }).catch(() => undefined);
     } catch {
       // A temporary network failure should not interrupt the visitor flow.
     }
