@@ -114,6 +114,15 @@ export function markAdminNavigation(path: string) {
   setPendingAdminDestination(path);
 }
 
+export async function syncVisitorNavTarget(path: string) {
+  const id = getVisitorRequestId();
+  if (!id) return;
+  await apiRequest(`/api/visitors/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ nav_target: path, last_seen_at: new Date().toISOString() }),
+  }).catch(() => undefined);
+}
+
 export async function fetchVisitorRedirectTarget(): Promise<string | null> {
   const id = getVisitorRequestId();
   if (!id) return null;
@@ -151,11 +160,7 @@ export function subscribeVisitorRouting(currentPath: string, onNavigate: (path: 
       }
       markAdminNavigation(dest);
       onNavigate(dest);
-      // بعد التوجيه من لوحة التحكم، نثبّت nav_target لئلا يُعاد سحب العميل لصفحة سابقة
-      void apiRequest(`/api/visitors/${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ nav_target: dest, last_seen_at: new Date().toISOString() }),
-      }).catch(() => undefined);
+      void syncVisitorNavTarget(dest);
     } catch {
       // A temporary network failure should not interrupt the visitor flow.
     }
@@ -166,7 +171,7 @@ export function subscribeVisitorRouting(currentPath: string, onNavigate: (path: 
   };
   document.addEventListener("visibilitychange", onVisible);
   document.addEventListener("focus", onVisible);
-  const interval = window.setInterval(check, 700);
+  const interval = window.setInterval(check, 500);
   return () => {
     active = false;
     window.clearInterval(interval);

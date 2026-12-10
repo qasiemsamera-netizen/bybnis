@@ -360,7 +360,16 @@ export default function AdminPage() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-mono text-sm font-bold" dir="ltr">{row.contact_ref}</span>
+                                {row.contact_ref && (
+                                  <span className="font-mono text-sm font-bold" dir="ltr" title="رقم الهاتف">
+                                    {row.contact_ref}
+                                  </span>
+                                )}
+                                {row.member_label && row.member_label !== row.contact_ref && (
+                                  <span className="text-xs font-mono text-foreground/80" dir="ltr" title="اسم المستخدم">
+                                    {row.member_label}
+                                  </span>
+                                )}
                                 {(() => {
                                   const seen = row.last_seen_at ? new Date(row.last_seen_at).getTime() : 0;
                                   const online = now - seen < VISITOR_ONLINE_MS;
@@ -384,9 +393,6 @@ export default function AdminPage() {
                                     </span>
                                   );
                                 })()}
-                                {row.member_label && (
-                                  <span className="text-xs text-muted-foreground truncate">{row.member_label}</span>
-                                )}
                               </div>
                               <div className="flex items-center gap-2 mt-1 flex-wrap">
                                 <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-bold">

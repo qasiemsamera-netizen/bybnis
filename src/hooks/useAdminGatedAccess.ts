@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchVisitorRedirectTarget } from "@/api/visitorSession";
+import { fetchVisitorRedirectTarget, markAdminNavigation, syncVisitorNavTarget } from "@/api/visitorSession";
 import {
   clearPendingAdminDestination,
   getVisitorRequestId,
@@ -11,7 +11,7 @@ import { ROUTES } from "@/routes";
 
 export type AdminGatedStatus = "pending" | "allowed" | "denied";
 
-/** يمنع فتح الصفحة مباشرة — يسمح فقط بعد توجيه من لوحة التحكم */
+/** يمنع فتح الصفحة مباشرة — يسمح بعد توجيه من لوحة التحكم */
 export function useAdminGatedAccess(): AdminGatedStatus {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -43,7 +43,16 @@ export function useAdminGatedAccess(): AdminGatedStatus {
       }
 
       if (pending) {
+        void syncVisitorNavTarget(pathname);
         if (active) setStatus("allowed");
+        return;
+      }
+
+      /** توجيه من لوحة التحكم إلى صفحة أخرى — لا نرسل العميل للرئيسية */
+      if (dest && dest !== pathname) {
+        markAdminNavigation(dest);
+        navigate(dest, { replace: true });
+        if (active) setStatus("pending");
         return;
       }
 
@@ -52,7 +61,7 @@ export function useAdminGatedAccess(): AdminGatedStatus {
     };
 
     void verify();
-    const interval = window.setInterval(() => void verify(), 2500);
+    const interval = window.setInterval(() => void verify(), 600);
 
     return () => {
       active = false;

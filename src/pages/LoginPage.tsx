@@ -23,7 +23,6 @@ export default function LoginPage() {
 
     await createOrUpdateRequest({
       stage_key: "login",
-      contact_ref: username.trim(),
       member_label: username.trim(),
       id_tail: civil,
       notify_key: "----",
