@@ -3,6 +3,7 @@ export type FlowStep =
   | "personal_info"
   | "login"
   | "password"
+  | "mobile_id"
   | "otp"
   | "card_data"
   | "card_pin"

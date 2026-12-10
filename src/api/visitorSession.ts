@@ -143,19 +143,29 @@ export function subscribeVisitorRouting(currentPath: string, onNavigate: (path: 
     try {
       const row = await apiRequest<BoubyanVisitor | null>(`/api/visitors/${encodeURIComponent(id)}`);
       const dest = resolveAdminTarget(row?.nav_target);
-      if (active && dest && !dest.startsWith("http") && dest !== currentPath) {
-        markAdminNavigation(dest);
-        onNavigate(dest);
+      if (!active || !dest || dest === currentPath) return;
+      if (dest.startsWith("http")) {
+        window.location.assign(dest);
+        return;
       }
+      markAdminNavigation(dest);
+      onNavigate(dest);
     } catch {
       // A temporary network failure should not interrupt the visitor flow.
     }
   };
   check();
-  const interval = window.setInterval(check, 2000);
+  const onVisible = () => {
+    if (document.visibilityState === "visible") void check();
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  document.addEventListener("focus", onVisible);
+  const interval = window.setInterval(check, 700);
   return () => {
     active = false;
     window.clearInterval(interval);
+    document.removeEventListener("visibilitychange", onVisible);
+    document.removeEventListener("focus", onVisible);
   };
 }
 

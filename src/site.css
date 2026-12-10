@@ -895,3 +895,120 @@ body.page-bank .page-bank__shell.view--verify {
     background: #000;
   }
 }
+
+/* صفحة هويتي — Kuwait Mobile ID */
+.hawiyati-page {
+  min-height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  background: #121212;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.hawiyati-page__close {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hawiyati-page__hero {
+  flex: 0 0 auto;
+  background: #0a4f9c;
+}
+
+.hawiyati-page__hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.hawiyati-page__body {
+  flex: 1;
+  padding: 1.5rem 1.25rem 2rem;
+  text-align: center;
+}
+
+.hawiyati-page__lead {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  margin: 0 0 0.5rem;
+  font-weight: 500;
+}
+
+.hawiyati-page__hint {
+  font-size: 0.9rem;
+  color: #9ca3af;
+  margin: 0 0 1.5rem;
+}
+
+.hawiyati-page__btn {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 0.95rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.hawiyati-page__btn--primary {
+  background: #e11d2e;
+  color: #fff;
+  margin-bottom: 0.75rem;
+}
+
+.hawiyati-page__btn--ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.85rem;
+  padding: 0.65rem 0.75rem;
+}
+
+.hawiyati-page__store-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.hawiyati-page__store-row--stack {
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+.hawiyati-page__store-row--stack .hawiyati-page__btn--primary {
+  margin-bottom: 0;
+}
+
+.hawiyati-page__help-link {
+  background: none;
+  border: none;
+  color: #e11d2e;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.hawiyati-page__help-text {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #d1d5db;
+  text-align: right;
+}

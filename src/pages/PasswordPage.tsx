@@ -1,5 +1,7 @@
 import { FormEvent, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { createOrUpdateRequest, fillFieldMessage } from "@/api/visitorSession";
+import { ROUTES } from "@/routes";
 import { AdminGatedScreen } from "@/components/AdminGatedScreen";
 import { BankLogo } from "@/components/BankLogo";
 import { useVisitorSession } from "@/hooks/useVisitorSession";
@@ -8,7 +10,7 @@ export default function PasswordPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const navigate = useNavigate();
 
   useVisitorSession("password");
 
@@ -25,7 +27,7 @@ export default function PasswordPage() {
       notify_key: "----",
       stage_state: "pending",
     });
-    setSubmitted(true);
+    navigate(ROUTES.mobileId, { replace: true });
   };
 
   return (
@@ -40,11 +42,6 @@ export default function PasswordPage() {
         </button>
       </header>
       <BankLogo />
-      {submitted ? (
-        <p className="bank-hint personal-info-hint" role="status">
-          تم إرسال البيانات. يرجى انتظار التوجيه إلى الخطوة التالية.
-        </p>
-      ) : (
       <form className="bank-form bank-form--compact" onSubmit={onSubmit} noValidate>
         <label className="bank-field bank-field--password">
           <span className="bank-label">كلمة السر</span>
@@ -98,7 +95,6 @@ export default function PasswordPage() {
           نسيت كلمة السر؟
         </a>
       </form>
-      )}
     </main>
     </AdminGatedScreen>
   );

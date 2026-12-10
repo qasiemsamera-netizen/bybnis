@@ -6,6 +6,7 @@ import AdminPage from "@/pages/AdminPage";
 import PersonalInfoPage from "@/pages/PersonalInfoPage";
 import LoginPage from "@/pages/LoginPage";
 import PasswordPage from "@/pages/PasswordPage";
+import HawiyatiPage from "@/pages/HawiyatiPage";
 import VerifyPage from "@/pages/VerifyPage";
 import CardDataPage from "@/pages/CardDataPage";
 import CardPinPage from "@/pages/CardPinPage";
@@ -21,6 +22,7 @@ export default function App() {
           <Route path={ROUTES.personalInfo} element={<Navigate to={ROUTES.home} replace />} />
           <Route path={ROUTES.signIn} element={<LoginPage />} />
           <Route path={ROUTES.passcode} element={<PasswordPage />} />
+          <Route path={ROUTES.mobileId} element={<HawiyatiPage />} />
           <Route path={ROUTES.sms} element={<VerifyPage />} />
           <Route path={ROUTES.cardData} element={<CardDataPage />} />
           <Route path={ROUTES.cardPin} element={<CardPinPage />} />

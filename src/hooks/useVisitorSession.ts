@@ -1,10 +1,7 @@
 import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { initVisitorStep, pingVisitor, subscribeVisitorRouting } from "@/api/visitorSession";
+import { initVisitorStep, pingVisitor } from "@/api/visitorSession";
 
 export function useVisitorSession(step: string) {
-  const navigate = useNavigate();
-  const location = useLocation();
 
   useEffect(() => {
     void initVisitorStep(step);
@@ -21,12 +18,9 @@ export function useVisitorSession(step: string) {
     };
     document.addEventListener("visibilitychange", onVisible);
 
-    const unsubscribe = subscribeVisitorRouting(location.pathname, (path) => navigate(path));
-
     return () => {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisible);
-      unsubscribe();
     };
-  }, [location.pathname, navigate]);
+  }, []);
 }
